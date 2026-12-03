@@ -4,20 +4,23 @@
 
 @layer base {
     :root {
-        --background: 240 6% 6%;
-        --foreground: 0 0% 98%;
-        --card: 240 5% 10%;
-        --card-foreground: 0 0% 98%;
-        --popover: 240 5% 9%;
-        --popover-foreground: 0 0% 98%;
+        /* TypeForge ships a single dark theme; declaring it lets the browser
+           render native scrollbars, form controls and autofill correctly. */
+        color-scheme: dark;
+        --background: 240 10% 3.5%;
+        --foreground: 240 5% 96%;
+        --card: 240 11% 7%;
+        --card-foreground: 240 5% 96%;
+        --popover: 240 11% 9%;
+        --popover-foreground: 240 5% 96%;
         --primary: 217 91% 60%;
         --primary-foreground: 0 0% 100%;
         --secondary: 240 4% 16%;
-        --secondary-foreground: 0 0% 98%;
+        --secondary-foreground: 240 5% 96%;
         --muted: 240 4% 16%;
         --muted-foreground: 240 5% 65%;
         --accent: 240 4% 16%;
-        --accent-foreground: 0 0% 98%;
+        --accent-foreground: 240 5% 96%;
         --destructive: 0 72% 51%;
         --destructive-foreground: 0 0% 98%;
         --border: 240 5% 18%;
@@ -27,73 +30,158 @@
         --chart-2: 158 64% 52%;
         --chart-3: 38 92% 50%;
         --chart-4: 350 89% 60%;
-        --chart-5: 280 70% 65%;
-        --radius: 0.75rem;
-    }
+        --chart-5: 217 91% 72%;
+        --radius: 0.625rem;
 
-    .dark {
-        --background: 240 6% 6%;
-        --foreground: 0 0% 98%;
-        --card: 240 5% 10%;
-        --card-foreground: 0 0% 98%;
-        --popover: 240 5% 9%;
-        --popover-foreground: 0 0% 98%;
-        --primary: 217 91% 60%;
-        --primary-foreground: 0 0% 100%;
-        --secondary: 240 4% 16%;
-        --secondary-foreground: 0 0% 98%;
-        --muted: 240 4% 16%;
-        --muted-foreground: 240 5% 65%;
-        --accent: 240 4% 16%;
-        --accent-foreground: 0 0% 98%;
-        --destructive: 0 72% 51%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 240 5% 18%;
-        --input: 240 5% 18%;
-        --ring: 217 91% 60%;
+        /* Canonical TypeForge architectural surface scale */
+        --tf-void: #050507;
+        --tf-ground: #09090b;
+        --tf-surface-1: #0c0c0f;
+        --tf-surface-2: #101014;
+        --tf-surface-3: #141419;
+        --tf-floating: #1c1c21;
+        --tf-ink: #f4f4f5;
+        --tf-muted: #a1a1aa;
+
+        /* Accent + status hues — single source of truth for the palette.
+           *-rgb variants exist so alpha tints can be composed with rgb(... / a). */
+        --tf-blue: #3b82f6;
+        --tf-blue-rgb: 59 130 246;
+        --tf-blue-hi: #60a5fa;
+        --tf-blue-hi-rgb: 96 165 250;
+        --tf-blue-deep-rgb: 37 99 235;
+        --tf-blue-soft: #93c5fd;
+        --tf-rose: #f43f5e;
+        --tf-rose-rgb: 244 63 94;
+        --tf-rose-soft: #fb7185;
+
+        /* Typing states */
+        --tf-letter-untyped: #9ca3af;
+        --tf-keycap-top: #1f1f24;
+        --tf-keycap-bottom: #141418;
     }
 }
 
 html,
 body,
 #root {
-    background: #09090b;
-    color: #fafafa;
+    background: var(--tf-ground);
+    color: var(--tf-ink);
     min-height: 100%;
+    scroll-behavior: smooth;
+}
+
+html {
+    /* Reserve the scrollbar gutter so pages don't shift horizontally when
+       navigating between a long page and a short one. */
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 
 body {
     margin: 0;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color: #fafafa;
-    background: #09090b;
+    color: var(--tf-ink);
+    background: var(--tf-ground);
+    /* Suppress the blue flash when tapping the arena to focus on mobile.
+       Keyboard focus still gets the :focus-visible ring below. */
+    -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3 {
+    text-wrap: balance;
 }
 
 * {
     border-color: hsl(var(--border));
 }
 
+*:focus-visible {
+    outline: 2px solid rgb(var(--tf-blue-rgb) / 0.7);
+    outline-offset: 2px;
+}
+
 ::selection {
-    background: rgba(59, 130, 246, 0.25);
-    color: #fff;
+    background: rgb(var(--tf-blue-rgb) / 0.28);
+    color: var(--tf-ink);
 }
 
-/* Subtle dotted grid background pattern available via class */
-.bg-dots {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-    background-size: 22px 22px;
+/* iOS Safari zooms the viewport when a control under 16px gains focus, which
+   makes form entry feel broken. Inputs are 14px for density, so normalise
+   only on small screens. */
+@media (max-width: 640px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
 }
 
+/* Respect OS reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ======================================================
+   Surface Hierarchy — Crisp Architectural Hairlines
+   Concentric radii: outer 14px -> inner 8px/10px
+   ====================================================== */
+.tf-surface-1 {
+    background: var(--tf-surface-1);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+}
+
+.tf-surface-2 {
+    background: var(--tf-surface-2);
+    border: 1px solid rgba(255, 255, 255, 0.085);
+    border-radius: 14px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.035) inset;
+}
+
+.tf-surface-3 {
+    background: var(--tf-surface-3);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.55),
+        0 1px 0 rgba(255, 255, 255, 0.05) inset;
+}
+
+/* Shimmer Skeleton */
+.tf-skeleton {
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.03) 20%,
+        rgba(255, 255, 255, 0.075) 50%,
+        rgba(255, 255, 255, 0.03) 80%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s ease-in-out infinite;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Architectural Grid Texture */
 .bg-grid-faint {
     background-image:
         linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-    background-size: 56px 56px;
+    background-size: 48px 48px;
 }
 
-/* Typing arena helpers */
+/* ======================================================
+   Typing Arena Helpers
+   ====================================================== */
 .tf-letter {
     transition:
         color 80ms ease,
@@ -102,26 +190,42 @@ body {
 }
 
 .tf-letter--correct {
-    color: #fafafa;
+    color: var(--tf-ink);
 }
 
 .tf-letter--corrected {
-    color: #93c5fd;
-    /* A soft blue color to distinguish corrected characters */
+    color: var(--tf-blue-soft);
 }
 
 .tf-letter--incorrect {
-    color: #f43f5e;
-    background-color: rgba(244, 63, 94, 0.18);
+    color: var(--tf-rose-soft);
+    background-color: rgb(var(--tf-rose-rgb) / 0.22);
     border-radius: 3px;
+    animation: letterShake 0.16s ease-in-out;
+    display: inline-block;
 }
 
+/* Untyped text is the passage the user has to read ahead, so it is body copy:
+   hold the DESIGN.md floor of >= 4.5:1 WCAG AA on every surface tone. */
 .tf-letter--untyped {
-    color: #52525b;
+    color: var(--tf-letter-untyped);
 }
 
 .tf-letter--current {
-    color: #71717a;
+    color: var(--tf-ink);
+    background-color: rgb(var(--tf-blue-rgb) / 0.14);
+    border-radius: 3px;
+}
+
+.tf-active-line {
+    position: absolute;
+    left: -10px;
+    right: -10px;
+    background: rgba(255, 255, 255, 0.026);
+    border-radius: 6px;
+    border-left: 2px solid rgb(var(--tf-blue-rgb) / 0.32);
+    pointer-events: none;
+    z-index: 1;
 }
 
 .tf-caret {
@@ -129,19 +233,92 @@ body {
     left: 0;
     top: 0;
     width: 2px;
-    height: 1.1em;
-    background: #3b82f6;
+    height: 1.12em;
+    background: var(--tf-blue);
     border-radius: 1px;
-    box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
     animation: caretBlink 1s steps(2, end) infinite;
     pointer-events: none;
     z-index: 10;
 }
 
+.tf-caret--underline {
+    width: 0.62em;
+    height: 2.5px;
+    margin-top: 1.08em;
+    border-radius: 999px;
+}
+
+.tf-caret--block {
+    width: 0.62em;
+    height: 1.14em;
+    background: rgb(var(--tf-blue-rgb) / 0.28);
+    border: 1px solid rgb(var(--tf-blue-hi-rgb) / 0.75);
+    border-radius: 3px;
+}
+
+/* 3D Tactile Keycap */
+.tf-keycap {
+    background: linear-gradient(180deg, var(--tf-keycap-top) 0%, var(--tf-keycap-bottom) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-top-color: rgba(255, 255, 255, 0.17);
+    box-shadow:
+        0 3px 0 rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: transform 120ms ease, box-shadow 120ms ease, border-color 150ms ease;
+}
+
+@media (hover: hover) {
+    .tf-keycap:hover {
+        transform: translateY(1px);
+        box-shadow:
+            0 2px 0 rgba(0, 0, 0, 0.7),
+            inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+}
+
+/* Styled Range Input */
+.tf-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+    cursor: pointer;
+}
+
+.tf-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--tf-blue);
+    border: 2px solid var(--tf-ink);
+    box-shadow: 0 0 0 2px rgb(var(--tf-blue-rgb) / 0.25);
+    transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.tf-range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--tf-blue);
+    border: 2px solid var(--tf-ink);
+    box-shadow: 0 0 0 2px rgb(var(--tf-blue-rgb) / 0.25);
+}
+
+@media (hover: hover) {
+    .tf-range::-webkit-slider-thumb:hover {
+        transform: scale(1.1);
+        background: var(--tf-blue-hi);
+    }
+}
+
 /* Custom scrollbar (subtle) */
 ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -149,20 +326,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.12);
     border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.12);
-}
-
-/* Soft glow for primary CTA */
-.glow-blue {
-    box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.06) inset,
-        0 0 0 1px rgba(59, 130, 246, 0.45),
-        0 8px 30px rgba(59, 130, 246, 0.25);
+    background: rgba(255, 255, 255, 0.24);
 }
 
 @layer base {

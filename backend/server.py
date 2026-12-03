@@ -5,6 +5,7 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env", override=True)
 
 import os
+import uuid
 import logging
 from datetime import datetime, timezone
 from fastapi import FastAPI, APIRouter
@@ -51,7 +52,7 @@ except Exception as e:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
-        active_db = app.state.db or _init_db()
+        active_db = app.state.db if getattr(app.state, "db", None) is not None else _init_db()
         app.state.db = active_db
         await ensure_indexes(active_db)
         await active_db.documents.create_index([("user_id", 1), ("uploaded_at", -1)])
@@ -116,20 +117,25 @@ async def seed_admin():
     if existing is None:
         await db.users.insert_one(
             {
+                "id": str(uuid.uuid4()),
                 "email": admin_email,
                 "password_hash": hash_password(admin_password),
                 "name": "Admin",
                 "role": "admin",
+                "daily_goal": 3,
                 "created_at": datetime.now(timezone.utc).isoformat(),
             }
         )
         logger.info("Seeded admin user %s", admin_email)
-    elif not verify_password(admin_password, existing["password_hash"]):
-        await db.users.update_one(
-            {"email": admin_email},
-            {"$set": {"password_hash": hash_password(admin_password)}},
-        )
-        logger.info("Updated admin password for %s", admin_email)
+    else:
+        updates = {}
+        if not existing.get("id"):
+            updates["id"] = str(uuid.uuid4())
+        if not verify_password(admin_password, existing["password_hash"]):
+            updates["password_hash"] = hash_password(admin_password)
+        if updates:
+            await db.users.update_one({"email": admin_email}, {"$set": updates})
+            logger.info("Updated admin account for %s", admin_email)
 
 
 frontend_url = os.environ.get("FRONTEND_URL", "http://localhost:3000")

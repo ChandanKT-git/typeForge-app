@@ -10,7 +10,7 @@ export default function ProtectedRoute({ children }) {
         return (
             <div
                 data-testid="auth-loading"
-                className="min-h-screen flex items-center justify-center text-zinc-500 font-mono"
+                className="min-h-screen flex items-center justify-center text-zinc-400 font-mono text-sm"
             >
                 <div className="flex items-center gap-3">
                     <span className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />

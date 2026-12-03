@@ -2,28 +2,18 @@
 .tf-shell {
     min-height: 100vh;
     width: 100%;
-    background: radial-gradient(
-            1200px 600px at 50% -20%,
-            rgba(59, 130, 246, 0.08),
-            transparent 60%
-        ),
-        #09090b;
+    background: var(--tf-ground);
 }
 
 .tf-card {
-    background: rgba(24, 24, 27, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(14px);
-    border-radius: 14px;
+    background: var(--tf-surface-2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
 }
 
 .tf-divider {
     height: 1px;
     width: 100%;
-    background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(255, 255, 255, 0.08),
-        transparent
-    );
+    background: rgba(255, 255, 255, 0.07);
 }

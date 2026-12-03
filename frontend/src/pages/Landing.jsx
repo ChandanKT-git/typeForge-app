@@ -1,200 +1,203 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Cpu, Sparkles, Gauge, BookOpen, Keyboard, Activity } from "lucide-react";
+import { ArrowRight, Keyboard } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import AmbientBackground from "@/components/landing/AmbientBackground";
+import InteractiveDemo from "@/components/landing/InteractiveDemo";
+import StatsCounter from "@/components/landing/StatsCounter";
 
-const SAMPLE_LINES = [
-    'An INNER JOIN returns rows that match in both tables.',
-    'A process is an instance of a program in execution.',
-    'The OSI model defines seven distinct layers of network abstraction.',
-    'Gradient descent updates weights along the negative gradient of the loss.',
+const CAPABILITIES = [
+    {
+        num: "01",
+        title: "Concept-grounded passages",
+        body: "Groq generates ASCII-clean technical prose or Q&A drills calibrated to your selected domain and difficulty.",
+    },
+    {
+        num: "02",
+        title: "Think-first active recall",
+        body: "Q&A mode shows only the prompt first so you recall the answer before revealing and typing the model explanation.",
+    },
+    {
+        num: "03",
+        title: "Custom document RAG",
+        body: "Upload PDFs, notes, or source files. Type raw passages directly or generate targeted drills from embedded chunks.",
+    },
+    {
+        num: "04",
+        title: "Keystroke telemetry",
+        body: "Per-keystroke timestamps capture rolling WPM curves, strict accuracy, and character-level error heatmaps.",
+    },
+    {
+        num: "05",
+        title: "Mistake & concept debrief",
+        body: "Every completed run surfaces weak keys, recurring error patterns, a concept recap, and suggested next topics.",
+    },
+    {
+        num: "06",
+        title: "Auto-adapting progression",
+        body: "Difficulty and passage length recommendations adjust automatically from your recent 5 sessions.",
+    },
 ];
 
 export default function Landing() {
+    const { user } = useAuth();
+    const isAuthenticated = Boolean(user && typeof user === "object");
+
     return (
         <div className="tf-shell">
-            <header className="border-b border-white/5">
+            <header className="sticky top-0 z-40 border-b border-forge-hairline bg-forge-ground/85 backdrop-blur-md">
                 <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <span className="h-7 w-7 rounded-md bg-blue-600/15 border border-blue-500/30 grid place-items-center">
+                    <Link to="/" className="flex items-center gap-2.5 group">
+                        <span className="h-8 w-8 rounded-control bg-blue-600/15 border border-blue-500/30 grid place-items-center transition-colors group-hover:border-blue-400/60">
                             <Keyboard className="h-4 w-4 text-blue-400" />
                         </span>
-                        <span className="font-mono text-sm tracking-tight">
-                            <span className="text-white">Type</span>
+                        <span className="font-mono text-sm tracking-tight font-medium">
+                            <span className="text-zinc-100">Type</span>
                             <span className="text-blue-400">Forge</span>
                         </span>
-                    </div>
+                    </Link>
                     <div className="flex items-center gap-3">
-                        <Link
-                            to="/login"
-                            data-testid="landing-login"
-                            className="text-sm font-mono text-zinc-400 hover:text-white px-3 py-1.5 rounded-md hover:bg-white/5"
-                        >
-                            Sign In
-                        </Link>
-                        <Link
-                            to="/register"
-                            data-testid="landing-register"
-                            className="text-sm font-mono bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded-md transition-colors glow-blue"
-                        >
-                            Get Started
-                        </Link>
+                        {isAuthenticated ? (
+                            <Link
+                                to="/dashboard"
+                                data-testid="landing-dashboard"
+                                className="inline-flex items-center gap-1.5 text-sm font-mono bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded-control transition-colors"
+                            >
+                                Go to Dashboard
+                                <ArrowRight className="h-3.5 w-3.5" />
+                            </Link>
+                        ) : (
+                            <>
+                                <Link
+                                    to="/login"
+                                    data-testid="landing-login"
+                                    className="text-sm font-mono text-zinc-400 hover:text-zinc-100 px-3.5 py-1.5 rounded-control hover:bg-white/5 transition-colors"
+                                >
+                                    Sign In
+                                </Link>
+                                <Link
+                                    to="/register"
+                                    data-testid="landing-register"
+                                    className="text-sm font-mono bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded-control transition-colors"
+                                >
+                                    Get Started
+                                </Link>
+                            </>
+                        )}
                     </div>
                 </div>
             </header>
 
             <section className="relative overflow-hidden">
-                <div className="absolute inset-0 bg-grid-faint opacity-40 pointer-events-none" />
-                <div className="absolute inset-0 bg-grid-fade pointer-events-none" />
-                <div className="max-w-6xl mx-auto px-6 pt-24 pb-20 relative">
-                    <div className="flex items-center gap-2 text-xs font-mono text-blue-400/80 mb-6">
-                        <span className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse" />
-                        AI-CURATED CONTENT · POWERED BY GROQ
+                <AmbientBackground />
+                <div className="max-w-6xl mx-auto px-6 pt-20 sm:pt-24 pb-20 relative">
+                    <div className="text-label uppercase font-mono text-blue-400 mb-6">
+                        Groq AI · Technical Typing & Active Recall
                     </div>
-                    <h1 className="font-mono tracking-tighter text-4xl sm:text-5xl lg:text-6xl text-white leading-[1.05] max-w-3xl">
-                        Type The Concepts.
+
+                    <h1 className="font-mono tracking-tighter text-4xl sm:text-5xl lg:text-6xl text-zinc-100 leading-[1.06] max-w-3xl font-semibold">
+                        Type Real CS Concepts.
                         <br />
-                        <span className="text-zinc-500">Learn At The Speed Of Light.</span>
+                        <span className="text-zinc-400">Retain What You Ship.</span>
                     </h1>
+
                     <p className="mt-6 max-w-xl text-zinc-400 text-base leading-relaxed">
-                        Typeforge is a focused arena for engineers. Pick a domain — Programming,
-                        DBMS, OS, Networking, AI/ML — and an AI generates technically precise,
-                        typing-friendly passages tailored to your level. Type. Learn. Repeat.
+                        TypeForge replaces random word lists with technically precise CS passages
+                        and recall prompts across systems, databases, networking, AI/ML, and your
+                        own uploaded documents.
                     </p>
-                    <div className="mt-10 flex flex-col sm:flex-row gap-3">
+
+                    <div className="mt-10 flex flex-col sm:flex-row gap-3.5">
                         <Link
-                            to="/register"
+                            to={isAuthenticated ? "/dashboard" : "/register"}
                             data-testid="hero-cta"
-                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white px-5 py-3 text-sm font-mono glow-blue transition-colors"
+                            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-control bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 text-sm font-mono transition-colors"
                         >
-                            Start Practicing
+                            {isAuthenticated ? "Open Dashboard" : "Start Practicing"}
                             <ArrowRight className="h-4 w-4" />
                         </Link>
-                        <Link
-                            to="/login"
-                            className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.02] hover:bg-white/[0.05] text-zinc-200 px-5 py-3 text-sm font-mono transition-colors"
-                        >
-                            I Have An Account
-                        </Link>
+                        {!isAuthenticated && (
+                            <Link
+                                to="/login"
+                                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-control border border-forge-line bg-forge-surface2 hover:bg-forge-surface3 hover:border-forge-line-strong text-zinc-200 px-6 py-3 text-sm font-mono transition-colors"
+                            >
+                                I Have An Account
+                            </Link>
+                        )}
                     </div>
 
-                    {/* Sample arena card */}
-                    <div className="mt-16 tf-card p-8 sm:p-10 relative">
-                        <div className="absolute top-4 right-4 flex items-center gap-1.5">
-                            <span className="h-2 w-2 rounded-full bg-rose-500/60" />
-                            <span className="h-2 w-2 rounded-full bg-amber-500/60" />
-                            <span className="h-2 w-2 rounded-full bg-emerald-500/60" />
+                    <InteractiveDemo />
+                </div>
+            </section>
+
+            {/* Real Catalog Specifications */}
+            <StatsCounter />
+
+            {/* Architectural Hairline-Divided Capabilities Grid */}
+            <section className="border-t border-forge-hairline">
+                <div className="max-w-6xl mx-auto px-6 py-24">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+                        <div>
+                            <div className="text-label uppercase text-blue-400 font-mono mb-2">
+                                System Architecture
+                            </div>
+                            <h2 className="font-mono text-2xl sm:text-3xl text-zinc-100 tracking-tight font-semibold">
+                                Built For Deliberate Practice.
+                            </h2>
                         </div>
-                        <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-mono mb-4">
-                            <span className="text-blue-400">DBMS</span>
-                            <span>/</span>
-                            <span>SQL Joins</span>
-                            <span>/</span>
-                            <span>Intermediate</span>
-                        </div>
-                        <p className="font-mono text-xl sm:text-2xl leading-relaxed text-zinc-500">
-                            <span className="text-white">An INNER JOIN returns rows that match</span>
-                            <span className="text-zinc-500"> In Both Tables Based On The Join Condition. It Is The Most Common Type Of Join In SQL.</span>
+                        <p className="text-sm text-zinc-400 max-w-md font-mono">
+                            Every session logs keystroke timing, targets weak keys, and reinforces the concept you just typed.
                         </p>
-                        <div className="mt-8 grid grid-cols-3 gap-4">
-                            <Stat label="WPM" value="64" />
-                            <Stat label="ACC" value="97%" accent="green" />
-                            <Stat label="ERR" value="03" accent="rose" />
-                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 border-t border-l border-forge-hairline">
+                        {CAPABILITIES.map((item) => (
+                            <div
+                                key={item.num}
+                                className="p-7 border-r border-b border-forge-hairline bg-forge-ground hover:bg-forge-surface2 transition-colors"
+                            >
+                                <div className="font-mono text-xs text-blue-400 mb-4">
+                                    {item.num}
+                                </div>
+                                <h3 className="font-mono text-zinc-100 text-base font-medium">
+                                    {item.title}
+                                </h3>
+                                <p className="mt-2.5 text-sm text-zinc-400 leading-relaxed">
+                                    {item.body}
+                                </p>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </section>
 
-            <section className="border-t border-white/5">
-                <div className="max-w-6xl mx-auto px-6 py-24 grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <Feature
-                        icon={<Cpu className="h-4 w-4 text-blue-400" />}
-                        title="AI concept generator"
-                        body="Pick a topic. The model produces technically precise, ASCII-clean prose at your difficulty."
-                    />
-                    <Feature
-                        icon={<Gauge className="h-4 w-4 text-blue-400" />}
-                        title="Adaptive difficulty"
-                        body="Length and complexity adjust to your accuracy and WPM, so the next round is always one step ahead."
-                    />
-                    <Feature
-                        icon={<Activity className="h-4 w-4 text-blue-400" />}
-                        title="Mistake analysis"
-                        body="Post-session AI report on weak keys, error patterns and a personalised drill plan."
-                    />
-                    <Feature
-                        icon={<BookOpen className="h-4 w-4 text-blue-400" />}
-                        title="Concept summary"
-                        body="Every passage you type is distilled into bullets and memory hooks for instant reinforcement."
-                    />
-                    <Feature
-                        icon={<Sparkles className="h-4 w-4 text-blue-400" />}
-                        title="Premium arena"
-                        body="Distraction-free Monkeytype-grade arena with character-level feedback and a caret that glides."
-                    />
-                    <Feature
-                        icon={<Activity className="h-4 w-4 text-blue-400" />}
-                        title="Progress charts"
-                        body="WPM and accuracy over time, by domain. Watch yourself level up — for real."
-                    />
-                </div>
-            </section>
-
-            <section className="border-t border-white/5 bg-zinc-950/50">
-                <div className="max-w-3xl mx-auto px-6 py-20 text-center">
-                    <h2 className="font-mono text-2xl sm:text-3xl text-white mb-3">
-                        A Thousand Random Words Taught Me Nothing.
-                    </h2>
-                    <p className="text-zinc-400 max-w-xl mx-auto">
-                        With Typeforge, every line you type is something an engineer should know.
-                    </p>
+            {/* Bottom CTA */}
+            <section className="border-t border-forge-hairline bg-forge-surface1">
+                <div className="max-w-6xl mx-auto px-6 py-20 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+                    <div>
+                        <h2 className="font-mono text-2xl sm:text-3xl text-zinc-100 font-semibold tracking-tight">
+                            Stop drilling throwaway words.
+                        </h2>
+                        <p className="text-zinc-400 mt-2 max-w-lg text-sm sm:text-base">
+                            Practice typing speed directly on the engineering concepts and codebases you work with daily.
+                        </p>
+                    </div>
                     <Link
-                        to="/register"
-                        className="inline-flex mt-8 items-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white px-5 py-3 text-sm font-mono glow-blue transition-colors"
+                        to={isAuthenticated ? "/dashboard" : "/register"}
+                        className="inline-flex items-center gap-2 rounded-control bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 text-sm font-mono transition-colors shrink-0"
                     >
-                        Forge Your Speed
+                        {isAuthenticated ? "Start A Run" : "Start Your First Run"}
                         <ArrowRight className="h-4 w-4" />
                     </Link>
                 </div>
             </section>
 
-            <footer className="border-t border-white/5 py-8">
-                <div className="max-w-6xl mx-auto px-6 flex items-center justify-between text-xs font-mono text-zinc-600">
-                    <span>Typeforge · 2026</span>
-                    <span>Built For Engineers Who Type Faster Than They Think</span>
+            <footer className="border-t border-forge-hairline py-8 bg-forge-ground">
+                <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row gap-2 items-center justify-between text-xs font-mono text-zinc-400 text-center sm:text-left">
+                    <span>TypeForge · 2026</span>
+                    <span className="sm:text-right">Technical Typing & Active Recall Arena</span>
                 </div>
             </footer>
-
-            {/* Hidden marquee not used; keep SAMPLE_LINES referenced */}
-            <span className="sr-only">{SAMPLE_LINES.join(" ")}</span>
-        </div>
-    );
-}
-
-function Stat({ label, value, accent }) {
-    const colorMap = {
-        green: "text-emerald-400",
-        rose: "text-rose-400",
-    };
-    return (
-        <div className="tf-card p-4">
-            <div className="text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-mono">
-                {label}
-            </div>
-            <div className={`mt-1 font-mono text-2xl ${colorMap[accent] || "text-white"}`}>
-                {value}
-            </div>
-        </div>
-    );
-}
-
-function Feature({ icon, title, body }) {
-    return (
-        <div className="tf-card p-6 hover:border-white/10 transition-colors">
-            <div className="h-8 w-8 rounded-md bg-blue-500/10 border border-blue-500/20 grid place-items-center mb-4">
-                {icon}
-            </div>
-            <div className="font-mono text-white text-base">{title}</div>
-            <p className="mt-2 text-sm text-zinc-400 leading-relaxed">{body}</p>
         </div>
     );
 }
